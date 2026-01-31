@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mahant Swami Maharaj – 92nd Janma Jayanti</title>
+
+<style>
+:root{
+  --w: min(96vw, 520px);
+  --h: calc(var(--w) * 0.6);
+}
+
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#fff6e6,#ead8b6);
+  font-family:system-ui;
+  overflow:hidden;
+}
+
+.container{
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.book{
+  width:var(--w);
+  height:var(--h);
+  position:relative;
+  perspective:2400px;
+}
+
+.page{
+  position:absolute;
+  inset:0;
+  background:#fff;
+  border-radius:10px;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform 1.3s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 22px 50px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to right,
+    rgba(0,0,0,.4),
+    rgba(0,0,0,.08) 40%,
+    transparent 65%);
+  opacity:0;
+  transition:.6s;
+}
+
+.page.flipped{
+  transform:rotateY(-180deg);
+}
+
+.page.flipped::before{
+  opacity:1;
+}
+
+/* 🔑 Image now renders naturally */
+.page img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* Zoom */
+.zoom-wrap{
+  width:100%;
+  height:100%;
+  transform-origin:center center;
+  transition:transform .25s ease;
+}
+
+/* Gujarati mantra */
+.mantra{
+  position:absolute;
+  bottom:5%;
+  width:100%;
+  text-align:center;
+  font-size:21px;
+  font-weight:600;
+  color:#ffd88a;
+  text-shadow:0 2px 6px rgba(0,0,0,.65);
+}
+
+/* Controls */
+.controls{
+  margin-top:14px;
+  display:flex;
+  gap:18px;
+}
+
+.ctrl{
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:#b88a2f;
+  color:#fff;
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 16px rgba(0,0,0,.3);
+  user-select:none;
+}
+
+/* Rose petals */
+.petal{
+  position:fixed;
+  top:-10%;
+  width:14px;
+  height:14px;
+  background:radial-gradient(circle,#ff7a8a,#c0392b);
+  border-radius:50% 50% 50% 0;
+  transform:rotate(45deg);
+  animation:fall linear forwards;
+  pointer-events:none;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(110vh) rotate(360deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="flute" src="https://res.cloudinary.com/demo/video/upload/flute.mp3" loop></audio>
+<audio id="aartiBell" src="https://res.cloudinary.com/demo/video/upload/aarti_bell.mp3"></audio>
+<audio id="pageFlip" src="https://pixabay.com/sound-effects/film-special-effects-flipcard-91468/"></audio>
+
+<div class="container">
+  <div class="book">
+
+    <div class="page">
+      <img src="https://res.cloudinary.com/dyrsnvxn3/image/upload/v1769706769/01_d6mqev.jpg">
+      <div class="mantra">અક્ષરમ્ અહં પુરુષોત્તમ દાસોસ્મિ</div>
+    </div>
+
+    <div class="page"><img src="https://res.cloudinary.com/dyrsnvxn3/image/upload/v1769706785/02_pk8avi.jpg"></div>
+    <div class="page"><img src="https://res.cloudinary.com/dyrsnvxn3/image/upload/v1769706772/03_nyikie.jpg"></div>
+    <div class="page"><img src="https://res.cloudinary.com/dyrsnvxn3/image/upload/v1769706771/04_dhowtn.jpg"></div>
+    <div class="page"><img src="https://res.cloudinary.com/dyrsnvxn3/image/upload/v1769706774/05_c9802y.jpg"></div>
+    <div class="page"><img src="https://res.cloudinary.com/dyrsnvxn3/image/upload/v1769706774/06_fprsyt.jpg"></div>
+
+  </div>
+
+  <div class="controls">
+    <div class="ctrl" onclick="prev()">◀</div>
+    <div class="ctrl" onclick="zoomOut()">−</div>
+    <div class="ctrl" onclick="zoomIn()">＋</div>
+    <div class="ctrl" onclick="next()">▶</div>
+  </div>
+</div>
+
+<script>
+/* ---------- AUTO FULLSCREEN ---------- */
+(function(){
+  const el=document.documentElement;
+  el.requestFullscreen?.()||el.webkitRequestFullscreen?.();
+})();
+addEventListener('orientationchange',()=>setTimeout(()=>{
+  document.documentElement.requestFullscreen?.();
+},300));
+
+/* ---------- PAGE STACK ---------- */
+const pages=[...document.querySelectorAll('.page')];
+let index=0, petalsShown=false, zoom=1;
+pages.forEach((p,i)=>p.style.zIndex=pages.length-i);
+
+/* ---------- AUTO IMAGE RESOLUTION ---------- */
+function bestWidth(){
+  const dpr=window.devicePixelRatio||1;
+  const size=Math.max(screen.width,screen.height)*dpr;
+  if(size<=900) return 1200;
+  if(size<=1400) return 1600;
+  if(size<=2000) return 2000;
+  return 3000;
+}
+function loadImages(){
+  const w=bestWidth();
+  document.querySelectorAll('img[data-base]').forEach(img=>{
+    img.src=img.dataset.base.replace(
+      '/upload/',
+      `/upload/f_auto,q_auto,w_${w}/`
+    );
+  });
+}
+loadImages();
+addEventListener('resize',()=>setTimeout(loadImages,300));
+
+/* ---------- PETALS ---------- */
+function petals(){
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');
+    p.className='petal';
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=2+Math.random()*2+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+/* ---------- PAGE FLIP SOUND ---------- */
+const flipSound=document.getElementById('pageFlip');
+flipSound.volume=0.6;
+function playFlip(){
+  flipSound.currentTime=0;
+  flipSound.play();
+}
+
+/* ---------- ZOOM ---------- */
+function applyZoom(){
+  const z=pages[index]?.querySelector('.zoom-wrap');
+  if(z) z.style.transform=`scale(${zoom})`;
+}
+function zoomIn(){ zoom=Math.min(zoom+0.2,2); applyZoom(); }
+function zoomOut(){ zoom=Math.max(zoom-0.2,1); applyZoom(); }
+function resetZoom(){
+  zoom=1;
+  pages.forEach(p=>{
+    const z=p.querySelector('.zoom-wrap');
+    if(z) z.style.transform='scale(1)';
+  });
+}
+
+/* ---------- NAVIGATION ---------- */
+function next(){
+  if(index>=pages.length) return;
+  if(!petalsShown){petals();petalsShown=true}
+  playFlip();
+  resetZoom();
+  pages[index++].classList.add('flipped');
+  if(index===pages.length){
+    document.getElementById('aartiBell').play();
+  }
+}
+function prev(){
+  if(index<=0) return;
+  playFlip();
+  resetZoom();
+  pages[--index].classList.remove('flipped');
+}
+
+/* ---------- SWIPE ---------- */
+let sx=0;
+addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-sx;
+  if(dx<-40) next();
+  if(dx>40) prev();
+});
+
+/* ---------- AUDIO UNLOCK ---------- */
+addEventListener('click',()=>{
+  document.getElementById('flute').play();
+},{once:true});
+</script>
+
+</body>
+</html>
